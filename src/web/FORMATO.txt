@@ -1,0 +1,25 @@
+FORMATO DE ARCHIVO .kdz - version 1
+
+CABECERA (20 bytes)
+  0-7    Firma: 89 4B 44 5A 0D 0A 1A 0A
+  8-9    Version del formato (16 bits, byte bajo primero). Ahora: 1
+  10     Compresion: 0 = ninguna, 1 = deflate sin cabecera
+  11     Reservado: 0
+  12-15  Tamano del contenido sin comprimir (32 bits, byte bajo primero)
+  16-19  CRC-32 del contenido sin comprimir (32 bits, byte bajo primero)
+
+CONTENIDO (desde el byte 20): un objeto JSON en UTF-8
+  programa  "KDZ"
+  guardado  Fecha y hora de guardado
+  h         Nombres de las hojas
+  m         Cajetin: t titulo, e centro, a autor, n numero de plano, r revision
+  f         Letra de los rotulos: ff fuente, fz tamano
+  c         Aparatos: id, t tipo, x, y, g identificador, d descripcion, h hoja (0 si falta),
+            o orientacion (0-3 cuartos de vuelta, +4 reflejado), nb numeros de borne
+            cambiados, y los ajustes propios de cada tipo
+  w         Hilos: a y b extremos [id del aparato, borne], p puntos del recorrido,
+            m altura del tramo horizontal, n numero, k color
+
+REGLAS
+  Un programa que lea una version mayor que la que conoce debe rechazar el archivo.
+  Los campos desconocidos se ignoran.

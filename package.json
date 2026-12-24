@@ -1,0 +1,43 @@
+{
+  "name": "kdz",
+  "version": "1.1.1",
+  "description": "KDZ: esquemas eléctricos",
+  "author": "KDZ",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "repositorio": "",
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/comprobar.js",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.kdz.esquemas",
+    "productName": "KDZ",
+    "copyright": "KDZ",
+    "publish": null,
+    "electronLanguages": ["es", "en-US"],
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [{ "from": "build/icono.ico", "to": "icono.ico" }],
+    "compression": "maximum",
+    "win": { "target": "nsis", "icon": "build/icono.ico" },
+    "fileAssociations": [
+      { "ext": "kdz", "name": "Proyecto de KDZ", "description": "Proyecto de KDZ", "role": "Editor", "icon": "build/icono.ico" }
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "language": "3082",
+      "installerLanguages": ["es_ES"],
+      "artifactName": "KDZ-instalador.${ext}",
+      "shortcutName": "KDZ",
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true
+    }
+  }
+}

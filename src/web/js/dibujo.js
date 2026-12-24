@@ -1,0 +1,46 @@
+/* KDZ · dibujo del esquema */
+/* ================= DIBUJO ================= */
+const cv=$('cv'),body=document.body,symbol=(c,s)=>{let h=D[c.t].d(s,c);const o=c.o||0;if(o&&c.t!='txt')h=h.replace(/<text([^>]*?) x="([-\d.]+)" y="([-\d.]+)"/g,(_,a,x,y)=>`<text transform="translate(${x} ${y-4.5})${o&4?' scale(-1 1)':''} rotate(${-90*(o&3)}) translate(${-x} ${4.5-y})"${a} x="${x}" y="${y}"`);return`<g class="sy">${h}</g>`};
+/* lado libre para el texto de un potencial: 0 izquierda, 1 derecha, 2 encima */
+const ladoPot=c=>{if(!c.id)return 0;let i=0,d=0;for(const w of doc.w)for(const e of[w.a,w.b])if(e[0]==c.id){const P=camino(w),q=e==w.a?P[1]:P.at(-2);if(q&&q[0]<c.x)i=1;if(q&&q[0]>c.x)d=1}return i?d?2:1:0};
+const orie=o=>o?` transform="rotate(${90*(o&3)})${o&4?' scale(-1 1)':''}"`:'';
+/* sitio del identificador: a la izquierda, o encima si el aparato está tumbado */
+const etq=c=>{const d=D[c.t],o=c.o||0;if(!o)return{x:d.lx,y:d.ly||0,a:'end'};const b=gbox(d.b,o);return o&1?{x:(b[0]+b[2])/2,y:b[1]-(c.d||live(c)?20:7),a:'middle'}:{x:b[0]-5,y:o&3?-(d.ly||0):d.ly||0,a:'end'}};
+const colr=k=>{const p=S.P[k];if(has(FIX,k))return k;return p?p.a?'L'+p.a:p.dc?(p.pol?'P':'M'):'T':''};
+const live=c=>{const d=D[c.t];if(d.r=='cnt')return`${S?.cn[c.g]||0} / ${c.n}`;if(c.hz)return c.hz+' Hz';if(c.pc)return c.pc+' %';if(!c.s)return'';if(S&&!S.fault&&S.tm[c.id]!=null&&(d.r=='tof'?!S.on[c.id]&&S.done[c.g]:S.on[c.id]))return Math.min(c.s,(performance.now()-S.tm[c.id])/1000).toFixed(1)+' / '+c.s+' s';return c.s+' s'};
+/* números de hilo: uno por tramo, sin repetirlo si ya hay otro igual cerca */
+let verN=true;
+/* referencias cruzadas: bajo cada bobina, sus contactos y dónde están; en cada contacto, la hoja de su bobina */
+let verX=true,posRef=null;const LR=['c','ton','tof','bli','imp','cnt'],sitio=o=>posRef?posRef(o):doc.h?.length>1?'hoja '+((o.h||0)+1):'';
+function tablaX(){if(!verX||S)return[];const b=cH().filter(c=>LR.includes(D[c.t].r));if(!b.length)return[];let y0=-1e9;for(const o of cH())y0=Math.max(y0,BB(o)[3]);for(const w of wH())for(const s of segs(w))y0=Math.max(y0,s[1],s[3]);const o=[],fz=doc.f?.fz||1,dy=13*fz;
+ for(const c of b.sort((a,b)=>a.x-b.x)){if(!c.g||o.some(q=>q.g==c.g))continue;const l=doc.c.filter(k=>k.g==c.g&&['aux','tim'].includes(D[k.t].k));if(!l.length)continue;
+  const f=l.map(k=>{const d=D[k.t],fu=/^k[mn]\d/.test(k.t),s=sitio(k);return(fu?`Fuerza ${d.p.length}P`:d.p.length>1?`${BN(k,0)}-${BN(k,1)}-${BN(k,2)}`:`${d.p[0][2]?'NC':'NA'} ${BN(k,0)}-${BN(k,1)}`)+(s?'  '+s:'')}),w=Math.max(c.g.length*9,...f.map(t=>t.length*5.4))*fz+10;let y=y0+34;for(const q of o)if(q.x<c.x-10+w&&q.x+q.w>c.x-10)y=Math.max(y,q.y+q.h+12);o.push({g:c.g,x:c.x-10,y,w,h:dy*(f.length+1)+4,f,dy})}return o}
+const dibX=()=>tablaX().map(q=>`<g class="xr"><path d="M${q.x} ${q.y+5}h${q.w}"/><text class="nu xg" x="${q.x}" y="${q.y}">${esc(q.g)}</text>${q.f.map((t,i)=>`<text class="nu" x="${q.x}" y="${q.y+5+q.dy*(i+1)}">${esc(t)}</text>`).join('')}</g>`).join('');
+const refC=c=>{if(!verX||S||doc.h?.length<2||!['aux','tim'].includes(D[c.t].k))return'';const b=doc.c.find(o=>o.g==c.g&&LR.includes(D[o.t].r));return b&&(b.h||0)!=(c.h||0)?'bobina en '+sitio(b):''};
+function numeros(){const W=wH(),K=cH(),all_=W.filter(w=>w.n),sg=W.flatMap(w=>segs(w).map(q=>[Math.min(q[0],q[2]),Math.min(q[1],q[3]),Math.max(q[0],q[2]),Math.max(q[1],q[3])])),pu=[],hechos=new Set,pots=K.filter(c=>c.t=='pot').map(c=>[c.x-46,c.y-9,c.x-6,c.y+9]);for(const c of K){const d=D[c.t];if(d.pre&&!d.nl){const e=etq(c),w=Math.max(c.g.length*9,c.d.length*6.4);pots.push(e.a=='end'?[c.x+e.x-w,c.y+e.y-13,c.x+e.x,c.y+e.y+18]:[c.x-w/2,c.y+e.y-12,c.x+w/2,c.y+e.y+18])}}let h='';
+ const choca=(b,l)=>l.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1]);
+ for(const pas of[0,1])for(const w of all_){if(pas&&hechos.has(w.n))continue;if([w.a,w.b].some(e=>{const c=C(e[0]);return c.t=='pot'&&c.u==w.n})){hechos.add(w.n);continue}const an=w.n.length*6.6;let ok=0;
+  for(const g of segs(w).sort((p,q)=>Math.abs(q[2]-q[0])+Math.abs(q[3]-q[1])-Math.abs(p[2]-p[0])-Math.abs(p[3]-p[1]))){const v=g[0]==g[2],L=Math.abs(g[2]-g[0])+Math.abs(g[3]-g[1]);if(L<16)continue;
+   for(const k of L>50?[.5,.35,.65,.22,.78,.12,.88]:[.5]){for(const la of v?[-1,1]:[-1]){const x=g[0]+(g[2]-g[0])*k,y=g[1]+(g[3]-g[1])*k,B=v?(la<0?[x-5-an,y-5,x-4,y+4.5]:[x+4,y-5,x+5+an,y+4.5]):[x-an/2,y-13,x+an/2,y-3];
+    if(pu.some(q=>q[4]==w.n&&Math.hypot((q[0]+q[2]-B[0]-B[2])/2,(q[1]+q[3]-B[1]-B[3])/2)<110)){ok=1;break}if(!pas&&(choca(B,sg)||choca(B,pu)||choca(B,pots)))continue;
+    pu.push([...B,w.n]);hechos.add(w.n);h+=`<text class="wn" x="${v?x+5*la:x}" y="${v?y+3.8:y-4}" text-anchor="${v?(la<0?'end':'start'):'middle'}">${esc(w.n)}</text>`;ok=1;break}if(ok)break}if(ok)break}}return h}
+function scene(){const K=cH(),W=wH(),cnt={};for(const w of W)for(const e of[w.a,w.b])(cnt[e.join(':')]??=[]).push(w);const col=k=>{if(!S||S.fault||S.oculto)return'';const l=S.N.src(k);return l.length?colr(l.find(q=>has(FIX,q))||l[0]):''};
+ let h='';
+ for(const[w,s]of W.map(w=>[w,col(w.a.join(':'))]).sort((a,b)=>!!a[1]-!!b[1]))h+=`<path class="w${s?' v':''}${ms.has(w.id)?' s':''}" ${s?`style="stroke:var(--${s})"`:!S&&w.k&&!ms.has(w.id)?`style="stroke:var(--k-${w.k})"`:''} d="${segs(w).map(q=>`M${q[0]} ${q[1]}L${q[2]} ${q[3]}`).join('')}"/>`;
+ if(verN)h+=numeros();
+ for(const k in cnt){const l=cnt[k];if(l.length<2)continue;const e=k.split(':'),p=TP([e[0],+e[1]]);if(!p.d&&!p.e)continue;const R=l.map(w=>w.a.join(':')==k?camino(w):camino(w).reverse()),ya=new Set;for(const A of R)for(const B of R)if(A!=B)for(let i=1;i<A.length-1;i++){const[x,y]=A[i],q=x+','+y;if(ya.has(q))continue;let ok=0;for(let j=1;j<B.length;j++){const u=B[j-1],v=B[j];if(u[0]==v[0]&&u[0]==x&&y>Math.min(u[1],v[1])&&y<Math.max(u[1],v[1])||u[1]==v[1]&&u[1]==y&&x>Math.min(u[0],v[0])&&x<Math.max(u[0],v[0]))ok=1;if(v[0]==x&&v[1]==y&&B[j+1]&&(Math.sign(B[j+1][0]-x)!=Math.sign(A[i+1][0]-x)||Math.sign(B[j+1][1]-y)!=Math.sign(A[i+1][1]-y)))ok=1}if(ok){ya.add(q);h+=`<circle class="dot" cx="${x}" cy="${y}" r="3.4"/>`}}}
+ for(const c of K){const d=D[c.t],s=stOf(c);h+=`<g transform="translate(${c.x} ${c.y})"><g${orie(c.o)}>${symbol(c,s)}`;
+  if(S&&!S.fault&&d.k!='src'){const fl={};if(d.full!==0&&d.st!==20)for(const p of d.p||[])if(!p[2]&&pc(c,p)&&d.t[p[0]][0]==d.t[p[1]][0])fl[p[0]]=1;d.t.forEach((t,i)=>{const q=t[2]&&col(c.id+':'+i);if(q)h+=`<path class="lv" style="stroke:var(--${q})" d="M${t[0]} ${t[1]}v${fl[i]?80:-t[2]*(t[2]>0&&d.sb||(d.st??26))}"/>`})}
+  if(!['node','lbl','txt'].includes(d.k)&&c.t!='pot'&&!d.bt)d.t.forEach((t,i)=>{h+=`<circle class="tm${cnt[c.id+':'+i]?'':' fr'}" cx="${t[0]}" cy="${t[1]}" r="2.8"/>`});
+  if(ms.has(c.id)&&!c.q){const b=LB(c);h+=`<rect class="box" x="${b[0]-4}" y="${b[1]-4}" width="${b[2]-b[0]+8}" height="${b[3]-b[1]+8}" rx="4"/>`}h+='</g>';
+  if(d.pre&&!d.nl){const{x,y,a}=etq(c),lv=live(c),ds=[lv,c.d,refC(c)].filter(Boolean).join(' · ');h+=`<text class="tg" x="${x}" y="${y+(ds||a!='end'?0:5)}" text-anchor="${a}">${esc(c.g)}</text>`+(ds?`<text class="ds" x="${x}" y="${y+14}" text-anchor="${a}"${lv?` data-tp="${c.id}"`:''}>${esc(ds)}</text>`:'')}
+  if(!['node','lbl','txt'].includes(d.k)&&c.t!='pot'&&!d.bt)if(!d.nn)d.t.forEach((t,i)=>{const q=TT(c,i),x=q.x-c.x,y=q.y-c.y;h+=q.e?`<text class="nu" x="${x-q.e*12}" y="${y-4}" text-anchor="middle">${esc(BN(c,i))}</text>`:`<text class="nu" x="${x+5}" y="${y+(q.d<0?11:-4)}">${esc(BN(c,i))}</text>`});h+='</g>'}
+ if(link){const p=TP(link.e);h+=`<path class="hint" d="M${p.x} ${p.y}L${link.x} ${link.y}"/><circle class="hint" cx="${p.x}" cy="${p.y}" r="8"/>`;const t=nearT(link.x,link.y);if(t){const q=TP(t);h+=`<circle class="hint" cx="${q.x}" cy="${q.y}" r="8"/>`}}
+ if(act?.t=='box')h+=`<rect class="mq" x="${Math.min(act.x,act.x2)}" y="${Math.min(act.y,act.y2)}" width="${Math.abs(act.x2-act.x)}" height="${Math.abs(act.y2-act.y)}"/>`;if(act?.t=='cut')h+=`<path class="ct" d="M${act.x} ${act.y}L${act.x2} ${act.y2}"/>`;
+ h+=dibX();if(place?.bl&&ghost){const b=datoBl(place.bl),q=b.q,w=q[2]-q[0]+12,e=q[3]-q[1]+12;h+=`<g opacity=".55">${b.svg.replace('<svg ',`<svg x="${ghost.x-w/2}" y="${ghost.y-e/2}" width="${w}" height="${e}" `)}</g>`}else if(place&&ghost)h+=`<g opacity=".55" transform="translate(${ghost.x} ${ghost.y})"><g${orie(place.o)}>${symbol({...place,g:''},{v:false})}</g></g>`;
+ probes.forEach((e,i)=>{if(!enH(C(e[0])))return;const p=TP(e);h+=`<circle class="pr" cx="${p.x}" cy="${p.y}" r="9" stroke="var(--${i?'M':'P'})"/>`});return h}
+let grid=true;
+/* letra de los identificadores y números de todo el plano */
+const letraDe=e=>{const f=doc.f||{};e.style.setProperty('--ff',(LET[f.ff]||LET.sans)[1]);e.style.setProperty('--fz',f.fz||1)};
+function draw(){letraDe(cv);cv.innerHTML=`<defs><pattern id="gr" width="100" height="100" patternUnits="userSpaceOnUse" patternTransform="translate(${V.x} ${V.y}) scale(${V.k})"><path class="g1" d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100"/><path class="g2" d="M0 0V100M0 0H100"/></pattern></defs>${grid&&!S?'<rect width="100%" height="100%" fill="url(#gr)"/>':''}<g transform="translate(${V.x} ${V.y}) scale(${V.k})">${scene()}</g>`;$('zk').textContent=Math.round(V.k*100)+' %'}
+function msg(t,bad){$('msg').textContent=t||'';$('msg').classList.toggle('bad',!!bad)}

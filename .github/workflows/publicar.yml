@@ -1,0 +1,36 @@
+# Compila el instalador de Windows y deja una versión en borrador con el .exe adjunto.
+# Se lanza a mano desde Actions > Publicar versión > Run workflow, o al subir una etiqueta v1.2.3.
+name: Publicar versión
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Leer la versión de package.json
+        shell: bash
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$V" ]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con $V"; exit 1
+          fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm test
+      - name: Apuntar el aviso de versión nueva a este repositorio
+        run: npm pkg set repositorio=${{ github.repository }}
+      - run: npm run dist
+      - name: Crear la versión en borrador
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$VERSION" dist/KDZ-instalador.exe --draft --target "$GITHUB_SHA" --title "KDZ ${VERSION#v}" --generate-notes
